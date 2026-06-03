@@ -27,10 +27,46 @@
                     "number": "A4"
                 },
                 {
-                    "title": "Lizard: Prince Rupert Awakes / Bolero - The Peacock's Tale / The Battle Of Glass Tears (Including:) / Dawn Song / Last Skirmish / Prince Rupert's Lament / Big Top",
-                    "duration": 1344000,
+                    "title": "Lizard: Prince Rupert Awakes",
+                    "duration": 274000,
                     "artist_credit": [],
-                    "number": ""
+                    "number": "Ba"
+                },
+                {
+                    "title": "Lizard: Bolero - The Peacock's Tale",
+                    "duration": 390000,
+                    "artist_credit": [],
+                    "number": "Bb"
+                },
+                {
+                    "title": "Lizard: The Battle Of Glass Tears (Including:)",
+                    "duration": 655000,
+                    "artist_credit": [],
+                    "number": "Bc"
+                },
+                {
+                    "title": "Lizard: Dawn Song",
+                    "duration": null,
+                    "artist_credit": [],
+                    "number": "Bc1"
+                },
+                {
+                    "title": "Lizard: Last Skirmish",
+                    "duration": null,
+                    "artist_credit": [],
+                    "number": "Bc2"
+                },
+                {
+                    "title": "Lizard: Prince Rupert's Lament",
+                    "duration": null,
+                    "artist_credit": [],
+                    "number": "Bc3"
+                },
+                {
+                    "title": "Lizard: Big Top",
+                    "duration": 65000,
+                    "artist_credit": [],
+                    "number": "Bd"
                 }
             ],
             "format": "12\" Vinyl"

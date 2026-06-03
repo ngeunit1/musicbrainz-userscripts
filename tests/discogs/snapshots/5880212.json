@@ -3,23 +3,63 @@
         {
             "tracks": [
                 {
-                    "title": "Harpsichord Concerto In D Minor, BWV 1052: I. Allegro / II. Adagio / III. Allegro",
-                    "duration": 1255000,
+                    "title": "Harpsichord Concerto In D Minor, BWV 1052: I. Allegro",
+                    "duration": 447000,
                     "artist_credit": []
                 },
                 {
-                    "title": "Harpsichord Concerto In F Major, BWV 1057: I. [Allegro] / II. Andante / III. Allegro Assai",
-                    "duration": 942000,
+                    "title": "Harpsichord Concerto In D Minor, BWV 1052: II. Adagio",
+                    "duration": 361000,
                     "artist_credit": []
                 },
                 {
-                    "title": "Harpsichord Concerto In G Minor, BWV 1058: I. [Allegro] / II. Andante / III. Allegro Assai ",
-                    "duration": 763000,
+                    "title": "Harpsichord Concerto In D Minor, BWV 1052: III. Allegro",
+                    "duration": 441000,
                     "artist_credit": []
                 },
                 {
-                    "title": "Harpsichord Concerto In D Major, BWV 1054: I. Allegro / II. Adagio E Piano Sempre / III. Allegro",
-                    "duration": 955000,
+                    "title": "Harpsichord Concerto In F Major, BWV 1057: I. [Allegro]",
+                    "duration": 410000,
+                    "artist_credit": []
+                },
+                {
+                    "title": "Harpsichord Concerto In F Major, BWV 1057: II. Andante",
+                    "duration": 228000,
+                    "artist_credit": []
+                },
+                {
+                    "title": "Harpsichord Concerto In F Major, BWV 1057: III. Allegro Assai",
+                    "duration": 300000,
+                    "artist_credit": []
+                },
+                {
+                    "title": "Harpsichord Concerto In G Minor, BWV 1058: I. [Allegro]",
+                    "duration": 204000,
+                    "artist_credit": []
+                },
+                {
+                    "title": "Harpsichord Concerto In G Minor, BWV 1058: II. Andante",
+                    "duration": 350000,
+                    "artist_credit": []
+                },
+                {
+                    "title": "Harpsichord Concerto In G Minor, BWV 1058: III. Allegro Assai ",
+                    "duration": 205000,
+                    "artist_credit": []
+                },
+                {
+                    "title": "Harpsichord Concerto In D Major, BWV 1054: I. Allegro",
+                    "duration": 453000,
+                    "artist_credit": []
+                },
+                {
+                    "title": "Harpsichord Concerto In D Major, BWV 1054: II. Adagio E Piano Sempre",
+                    "duration": 331000,
+                    "artist_credit": []
+                },
+                {
+                    "title": "Harpsichord Concerto In D Major, BWV 1054: III. Allegro",
+                    "duration": 166000,
                     "artist_credit": []
                 }
             ],
@@ -28,23 +68,63 @@
         {
             "tracks": [
                 {
-                    "title": "Harpsichord Concerto In E Major, BWV 1053: I. [Allegro] / II. Siciliano / III. Allegro",
-                    "duration": 1216000,
+                    "title": "Harpsichord Concerto In E Major, BWV 1053: I. [Allegro]",
+                    "duration": 467000,
                     "artist_credit": []
                 },
                 {
-                    "title": "Harpsichord Concerto In F Minor, BWV 1056: I. [Allegro] / II. Largo / III. Presto",
-                    "duration": 554000,
+                    "title": "Harpsichord Concerto In E Major, BWV 1053: II. Siciliano",
+                    "duration": 323000,
                     "artist_credit": []
                 },
                 {
-                    "title": "Harpsichord Concerto In A Major, BWV 1055: I. Allegro / II. Larghetto (Siciliano) / III. Allegro Ma Non Tanto",
-                    "duration": 769000,
+                    "title": "Harpsichord Concerto In E Major, BWV 1053: III. Allegro",
+                    "duration": 362000,
                     "artist_credit": []
                 },
                 {
-                    "title": "Concerto For Flute, Violin And Harpsichord In A Minor, BWV 1044: I. Allegro / II. Adagio Ma Non Tanto E Dolce / III. Tempo Di Allabreve",
-                    "duration": 1267000,
+                    "title": "Harpsichord Concerto In F Minor, BWV 1056: I. [Allegro]",
+                    "duration": 189000,
+                    "artist_credit": []
+                },
+                {
+                    "title": "Harpsichord Concerto In F Minor, BWV 1056: II. Largo",
+                    "duration": 168000,
+                    "artist_credit": []
+                },
+                {
+                    "title": "Harpsichord Concerto In F Minor, BWV 1056: III. Presto",
+                    "duration": 194000,
+                    "artist_credit": []
+                },
+                {
+                    "title": "Harpsichord Concerto In A Major, BWV 1055: I. Allegro",
+                    "duration": 252000,
+                    "artist_credit": []
+                },
+                {
+                    "title": "Harpsichord Concerto In A Major, BWV 1055: II. Larghetto (Siciliano)",
+                    "duration": 278000,
+                    "artist_credit": []
+                },
+                {
+                    "title": "Harpsichord Concerto In A Major, BWV 1055: III. Allegro Ma Non Tanto",
+                    "duration": 235000,
+                    "artist_credit": []
+                },
+                {
+                    "title": "Concerto For Flute, Violin And Harpsichord In A Minor, BWV 1044: I. Allegro",
+                    "duration": 513000,
+                    "artist_credit": []
+                },
+                {
+                    "title": "Concerto For Flute, Violin And Harpsichord In A Minor, BWV 1044: II. Adagio Ma Non Tanto E Dolce",
+                    "duration": 333000,
+                    "artist_credit": []
+                },
+                {
+                    "title": "Concerto For Flute, Violin And Harpsichord In A Minor, BWV 1044: III. Tempo Di Allabreve",
+                    "duration": 420000,
                     "artist_credit": []
                 }
             ],

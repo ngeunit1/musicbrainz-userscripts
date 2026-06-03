@@ -688,6 +688,32 @@ function parse_YYYY_MM_DD(date, obj) {
     }
 }
 
+// Discogs uses an "index" track (a parent with an empty position) with sub-tracks to group
+// related tracks. When those sub-tracks carry their own track positions they are distinct
+// tracks on the medium, so expand them into separate tracks and prefix each title with the
+// index (grouping) title (e.g. "Songs for High Voice & String Qt (van Dieren/ApIvor): Song
+// From 'The Cenci' (Shelley)"). Index tracks whose sub-tracks lack positions are left
+// untouched so they keep being bundled into a single track (e.g. movements of a work).
+function expandIndexedSubtracks(tracklist) {
+    const expanded = [];
+    for (const entry of tracklist) {
+        const subTracks = (entry.sub_tracks || []).filter(subtrack => subtrack.type_ === 'track');
+        const hasPositionedSubtracks = subTracks.length > 0 && subTracks.every(subtrack => subtrack.position !== '');
+        if (entry.type_ === 'index' && entry.position === '' && hasPositionedSubtracks) {
+            for (const subtrack of entry.sub_tracks) {
+                const expandedTrack = { ...subtrack };
+                if (entry.title) {
+                    expandedTrack.title = subtrack.title ? `${entry.title}: ${subtrack.title}` : entry.title;
+                }
+                expanded.push(expandedTrack);
+            }
+        } else {
+            expanded.push(entry);
+        }
+    }
+    return expanded;
+}
+
 // Analyze Discogs data and return a release object
 function parseDiscogsRelease(discogsRelease) {
     const release = {
@@ -839,7 +865,7 @@ function parseDiscogsRelease(discogsRelease) {
     let heading = '';
     let releaseNumber = 1;
     let lastPosition = 0;
-    $.each(discogsRelease.tracklist, function (index, discogsTrack) {
+    $.each(expandIndexedSubtracks(discogsRelease.tracklist), function (index, discogsTrack) {
         if (discogsTrack.type_ === 'heading') {
             heading = discogsTrack.title;
             return;

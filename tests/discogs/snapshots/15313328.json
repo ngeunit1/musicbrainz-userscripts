@@ -3,8 +3,23 @@
         {
             "tracks": [
                 {
-                    "title": "Symphony No 3 In E Flat Major, Op 55 'Eroica' (1803): Allegro Con Brio / Marcia Funebre: Adagio Assi / Scherzo And Trio: Allegro Vivace / Finale: Allegro Molto",
-                    "duration": 2953000,
+                    "title": "Symphony No 3 In E Flat Major, Op 55 'Eroica' (1803): Allegro Con Brio",
+                    "duration": 1070000,
+                    "artist_credit": []
+                },
+                {
+                    "title": "Symphony No 3 In E Flat Major, Op 55 'Eroica' (1803): Marcia Funebre: Adagio Assi",
+                    "duration": 862000,
+                    "artist_credit": []
+                },
+                {
+                    "title": "Symphony No 3 In E Flat Major, Op 55 'Eroica' (1803): Scherzo And Trio: Allegro Vivace",
+                    "duration": 354000,
+                    "artist_credit": []
+                },
+                {
+                    "title": "Symphony No 3 In E Flat Major, Op 55 'Eroica' (1803): Finale: Allegro Molto",
+                    "duration": 667000,
                     "artist_credit": []
                 },
                 {
@@ -18,13 +33,43 @@
         {
             "tracks": [
                 {
-                    "title": "Symphony No 4 In B Flat Major, Op 60 (1806): Adagio - Allegro Vivace / Adagio / Allegro Vivace / Allegro Ma Non Troppo",
-                    "duration": 1970000,
+                    "title": "Symphony No 4 In B Flat Major, Op 60 (1806): Adagio - Allegro Vivace",
+                    "duration": 679000,
                     "artist_credit": []
                 },
                 {
-                    "title": "Symphony No 8 In F Major, Op 93 (1812): Allegro Vivace E Con Brio / Allegretto Scherzando / Tempo Di Menuetto / Allegro Vivace",
-                    "duration": 1491000,
+                    "title": "Symphony No 4 In B Flat Major, Op 60 (1806): Adagio",
+                    "duration": 546000,
+                    "artist_credit": []
+                },
+                {
+                    "title": "Symphony No 4 In B Flat Major, Op 60 (1806): Allegro Vivace",
+                    "duration": 338000,
+                    "artist_credit": []
+                },
+                {
+                    "title": "Symphony No 4 In B Flat Major, Op 60 (1806): Allegro Ma Non Troppo",
+                    "duration": 407000,
+                    "artist_credit": []
+                },
+                {
+                    "title": "Symphony No 8 In F Major, Op 93 (1812): Allegro Vivace E Con Brio",
+                    "duration": 548000,
+                    "artist_credit": []
+                },
+                {
+                    "title": "Symphony No 8 In F Major, Op 93 (1812): Allegretto Scherzando",
+                    "duration": 234000,
+                    "artist_credit": []
+                },
+                {
+                    "title": "Symphony No 8 In F Major, Op 93 (1812): Tempo Di Menuetto",
+                    "duration": 264000,
+                    "artist_credit": []
+                },
+                {
+                    "title": "Symphony No 8 In F Major, Op 93 (1812): Allegro Vivace",
+                    "duration": 445000,
                     "artist_credit": []
                 }
             ],
@@ -33,13 +78,43 @@
         {
             "tracks": [
                 {
-                    "title": "Symphony No 5 In C Minor, Op 67 (1807-08): Allegro Con Brio / Andante Con Moto / Allegro / Allegro",
-                    "duration": 1883000,
+                    "title": "Symphony No 5 In C Minor, Op 67 (1807-08): Allegro Con Brio",
+                    "duration": 455000,
                     "artist_credit": []
                 },
                 {
-                    "title": "Symphony No 1 In C Major, Op 21 (1799-1800): Adagio Molto - Allegro Con Brio / Andante Cantabile Con Moto / Menuetto & Trio: Allegro Molto E Vivace / Adagio - Allegro Molto E Vivace",
-                    "duration": 1537000,
+                    "title": "Symphony No 5 In C Minor, Op 67 (1807-08): Andante Con Moto",
+                    "duration": 516000,
+                    "artist_credit": []
+                },
+                {
+                    "title": "Symphony No 5 In C Minor, Op 67 (1807-08): Allegro",
+                    "duration": 294000,
+                    "artist_credit": []
+                },
+                {
+                    "title": "Symphony No 5 In C Minor, Op 67 (1807-08): Allegro",
+                    "duration": 618000,
+                    "artist_credit": []
+                },
+                {
+                    "title": "Symphony No 1 In C Major, Op 21 (1799-1800): Adagio Molto - Allegro Con Brio",
+                    "duration": 580000,
+                    "artist_credit": []
+                },
+                {
+                    "title": "Symphony No 1 In C Major, Op 21 (1799-1800): Andante Cantabile Con Moto",
+                    "duration": 412000,
+                    "artist_credit": []
+                },
+                {
+                    "title": "Symphony No 1 In C Major, Op 21 (1799-1800): Menuetto & Trio: Allegro Molto E Vivace",
+                    "duration": 199000,
+                    "artist_credit": []
+                },
+                {
+                    "title": "Symphony No 1 In C Major, Op 21 (1799-1800): Adagio - Allegro Molto E Vivace",
+                    "duration": 346000,
                     "artist_credit": []
                 }
             ],
@@ -48,13 +123,48 @@
         {
             "tracks": [
                 {
-                    "title": "Symphony No 6 In F Major, Op 68 'Pastoral' (1807-08): Erwachen Heiterer Gefühle Bei Der Ankunft Auf Dem Lande (Allegro Ma Non Troppo) / Szene Am Bach (Andante Molto Mosso) / Lustiges Zusammensein Der Landleute (Allegro) / Gewitter, Sturm (Allegro) / Hirtengesang - Frohe, Dankbare Gefühle Nach Dem Sturm (Allegretto)",
-                    "duration": 2495000,
+                    "title": "Symphony No 6 In F Major, Op 68 'Pastoral' (1807-08): Erwachen Heiterer Gefühle Bei Der Ankunft Auf Dem Lande (Allegro Ma Non Troppo)",
+                    "duration": 699000,
                     "artist_credit": []
                 },
                 {
-                    "title": "Symphony No 2 In D Major, Op 36 (1799-1802): Adagio Molto - Allegro Con Brio / Larghetto / Scherzo & Trio: Allegro / Allegro Molto",
-                    "duration": 2068000,
+                    "title": "Symphony No 6 In F Major, Op 68 'Pastoral' (1807-08): Szene Am Bach (Andante Molto Mosso)",
+                    "duration": 708000,
+                    "artist_credit": []
+                },
+                {
+                    "title": "Symphony No 6 In F Major, Op 68 'Pastoral' (1807-08): Lustiges Zusammensein Der Landleute (Allegro)",
+                    "duration": 299000,
+                    "artist_credit": []
+                },
+                {
+                    "title": "Symphony No 6 In F Major, Op 68 'Pastoral' (1807-08): Gewitter, Sturm (Allegro)",
+                    "duration": 212000,
+                    "artist_credit": []
+                },
+                {
+                    "title": "Symphony No 6 In F Major, Op 68 'Pastoral' (1807-08): Hirtengesang - Frohe, Dankbare Gefühle Nach Dem Sturm (Allegretto)",
+                    "duration": 577000,
+                    "artist_credit": []
+                },
+                {
+                    "title": "Symphony No 2 In D Major, Op 36 (1799-1802): Adagio Molto - Allegro Con Brio",
+                    "duration": 786000,
+                    "artist_credit": []
+                },
+                {
+                    "title": "Symphony No 2 In D Major, Op 36 (1799-1802): Larghetto",
+                    "duration": 643000,
+                    "artist_credit": []
+                },
+                {
+                    "title": "Symphony No 2 In D Major, Op 36 (1799-1802): Scherzo & Trio: Allegro",
+                    "duration": 240000,
+                    "artist_credit": []
+                },
+                {
+                    "title": "Symphony No 2 In D Major, Op 36 (1799-1802): Allegro Molto",
+                    "duration": 399000,
                     "artist_credit": []
                 }
             ],
@@ -63,13 +173,38 @@
         {
             "tracks": [
                 {
-                    "title": "Symphony No 7 In A Major, Op 92 (1811-12): Poco Sostenuto - Vivace / Allegretto / Presto / Allegro Con Brio",
-                    "duration": 2321000,
+                    "title": "Symphony No 7 In A Major, Op 92 (1811-12): Poco Sostenuto - Vivace",
+                    "duration": 805000,
                     "artist_credit": []
                 },
                 {
-                    "title": "Triple Concerto In C Major For Piano, Violin And Cello Op 56 (1803-1804): Allegro / Largo / Rondo Alla Polacca",
-                    "duration": 2154000,
+                    "title": "Symphony No 7 In A Major, Op 92 (1811-12): Allegretto",
+                    "duration": 461000,
+                    "artist_credit": []
+                },
+                {
+                    "title": "Symphony No 7 In A Major, Op 92 (1811-12): Presto",
+                    "duration": 545000,
+                    "artist_credit": []
+                },
+                {
+                    "title": "Symphony No 7 In A Major, Op 92 (1811-12): Allegro Con Brio",
+                    "duration": 510000,
+                    "artist_credit": []
+                },
+                {
+                    "title": "Triple Concerto In C Major For Piano, Violin And Cello Op 56 (1803-1804): Allegro",
+                    "duration": 1060000,
+                    "artist_credit": []
+                },
+                {
+                    "title": "Triple Concerto In C Major For Piano, Violin And Cello Op 56 (1803-1804): Largo",
+                    "duration": 301000,
+                    "artist_credit": []
+                },
+                {
+                    "title": "Triple Concerto In C Major For Piano, Violin And Cello Op 56 (1803-1804): Rondo Alla Polacca",
+                    "duration": 793000,
                     "artist_credit": []
                 }
             ],
@@ -78,8 +213,23 @@
         {
             "tracks": [
                 {
-                    "title": "Symphony No 9 In D Minor, Op 125 'Choral' (1823-24): Allegro Ma Non Troppo, Un Poco Maestoso / Scherzo: Molto Vivace / Adagio Molto E Cantabile / Presto - Allegro Ma Non Troppo - Vivace - Adagio Cantabile",
-                    "duration": 4091000,
+                    "title": "Symphony No 9 In D Minor, Op 125 'Choral' (1823-24): Allegro Ma Non Troppo, Un Poco Maestoso",
+                    "duration": 936000,
+                    "artist_credit": []
+                },
+                {
+                    "title": "Symphony No 9 In D Minor, Op 125 'Choral' (1823-24): Scherzo: Molto Vivace",
+                    "duration": 830000,
+                    "artist_credit": []
+                },
+                {
+                    "title": "Symphony No 9 In D Minor, Op 125 'Choral' (1823-24): Adagio Molto E Cantabile",
+                    "duration": 852000,
+                    "artist_credit": []
+                },
+                {
+                    "title": "Symphony No 9 In D Minor, Op 125 'Choral' (1823-24): Presto - Allegro Ma Non Troppo - Vivace - Adagio Cantabile",
+                    "duration": 1473000,
                     "artist_credit": []
                 }
             ],

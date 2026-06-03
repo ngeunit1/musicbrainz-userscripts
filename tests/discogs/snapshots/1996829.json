@@ -73,8 +73,23 @@
                     "artist_credit": []
                 },
                 {
-                    "title": "Eine Kleine Nachtmusik, K.525: I. Allegro / II. Romance: Andante / III. Menuetto: Allegretto / IV. Rondo: Allegro",
-                    "duration": 1056000,
+                    "title": "Eine Kleine Nachtmusik, K.525: I. Allegro",
+                    "duration": 338000,
+                    "artist_credit": []
+                },
+                {
+                    "title": "Eine Kleine Nachtmusik, K.525: II. Romance: Andante",
+                    "duration": 362000,
+                    "artist_credit": []
+                },
+                {
+                    "title": "Eine Kleine Nachtmusik, K.525: III. Menuetto: Allegretto",
+                    "duration": 124000,
+                    "artist_credit": []
+                },
+                {
+                    "title": "Eine Kleine Nachtmusik, K.525: IV. Rondo: Allegro",
+                    "duration": 232000,
                     "artist_credit": []
                 }
             ],

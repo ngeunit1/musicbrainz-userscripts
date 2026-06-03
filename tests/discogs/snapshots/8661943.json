@@ -27,14 +27,82 @@
                     "number": "A4"
                 },
                 {
-                    "title": "A Very Strange Medley (V.S.M.): Kentucky Fried Chicken / State Farm Insurance / Stridex / Band-aids / Bowlene / Dr. Pepper / Pepsi / Mc Donalds",
-                    "duration": 370000,
-                    "artist_credit": []
+                    "title": "A Very Strange Medley (V.S.M.): Kentucky Fried Chicken",
+                    "duration": null,
+                    "artist_credit": [],
+                    "number": "B1a"
                 },
                 {
-                    "title": "Jump Shout Boogie Medley: Jump Shout Boogie / Avenue C / Jumpin' At The Woodside / Cloudburst / Bandstand Boogie",
-                    "duration": 496000,
-                    "artist_credit": []
+                    "title": "A Very Strange Medley (V.S.M.): State Farm Insurance",
+                    "duration": null,
+                    "artist_credit": [],
+                    "number": "B1b"
+                },
+                {
+                    "title": "A Very Strange Medley (V.S.M.): Stridex",
+                    "duration": null,
+                    "artist_credit": [],
+                    "number": "B1c"
+                },
+                {
+                    "title": "A Very Strange Medley (V.S.M.): Band-aids",
+                    "duration": null,
+                    "artist_credit": [],
+                    "number": "B1d"
+                },
+                {
+                    "title": "A Very Strange Medley (V.S.M.): Bowlene",
+                    "duration": null,
+                    "artist_credit": [],
+                    "number": "B1e"
+                },
+                {
+                    "title": "A Very Strange Medley (V.S.M.): Dr. Pepper",
+                    "duration": null,
+                    "artist_credit": [],
+                    "number": "B1f"
+                },
+                {
+                    "title": "A Very Strange Medley (V.S.M.): Pepsi",
+                    "duration": null,
+                    "artist_credit": [],
+                    "number": "B1g"
+                },
+                {
+                    "title": "A Very Strange Medley (V.S.M.): Mc Donalds",
+                    "duration": null,
+                    "artist_credit": [],
+                    "number": "B1h"
+                },
+                {
+                    "title": "Jump Shout Boogie Medley: Jump Shout Boogie",
+                    "duration": null,
+                    "artist_credit": [],
+                    "number": "B2a"
+                },
+                {
+                    "title": "Jump Shout Boogie Medley: Avenue C",
+                    "duration": null,
+                    "artist_credit": [],
+                    "number": "B2b"
+                },
+                {
+                    "title": "Jump Shout Boogie Medley: Jumpin' At The Woodside",
+                    "duration": null,
+                    "artist_credit": [],
+                    "number": "B2c"
+                },
+                {
+                    "title": "Jump Shout Boogie Medley: Cloudburst",
+                    "duration": null,
+                    "artist_credit": [],
+                    "number": "B2d"
+                },
+                {
+                    "title": "Jump Shout Boogie Medley: Bandstand Boogie",
+                    "duration": null,
+                    "artist_credit": [],
+                    "number": "B2e"
                 },
                 {
                     "title": "This One's For You",
