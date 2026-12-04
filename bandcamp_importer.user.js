@@ -1,17 +1,21 @@
 // ==UserScript==
 // @name         Import Bandcamp releases to MusicBrainz
 // @description  Add a button on Bandcamp's album pages to open MusicBrainz release editor with pre-filled data for the selected release
-// @version      2026.8.24.1
+// @version      2026.11.30.1
 // @namespace    http://userscripts.org/users/22504
 // @downloadURL  https://raw.github.com/murdos/musicbrainz-userscripts/master/bandcamp_importer.user.js
 // @updateURL    https://raw.github.com/murdos/musicbrainz-userscripts/master/bandcamp_importer.user.js
 // @match        https://*.bandcamp.com/*
 // @match        https://web.archive.org/web/*
-// @require      lib/mbimport.js?version=v2026.05.30.1
+// @connect      bandcamp.com
+// @connect      musicbrainz.org
+// @require      https://raw.githubusercontent.com/murdos/musicbrainz-userscripts/17f74bff40e00823f552b0f5e47a10478599f81e/lib/mbimport.js
 // @require      lib/logger.js
-// @require      lib/mblinks.js?version=v2026.05.31.1
-// @require      lib/mbimportstyle.js
-// @icon         https://raw.githubusercontent.com/murdos/musicbrainz-userscripts/master/assets/images/Musicbrainz_import_logo.png
+// @require      https://raw.githubusercontent.com/murdos/musicbrainz-userscripts/755843cf53404869f6817310153fc8bb6cf9cb9b/lib/mblinks.js
+// @require      https://raw.githubusercontent.com/murdos/musicbrainz-userscripts/c9c1bbee4cb7e1d6219ddf28d19fab72608256d2/lib/mbimportstyle.js
+// @icon         https://metabrainz.org/static/img/projects/musicbrainz.svg
+// @grant        GM.xmlHttpRequest
+// @grant        GM_xmlhttpRequest
 // @grant        unsafeWindow
 // @run-at       document-start
 // ==/UserScript==
@@ -74,6 +78,8 @@ const normalizeUrlForComparison = url => {
     }
 };
 
+const normalizeBandcampRootResource = url => `${url.replace(/\/+$/, '')}/`;
+
 /**
  * Resolve the canonical release URL from the page location, cross-checking TralbumData.url.
  * When TralbumData points elsewhere (e.g. a custom shop domain), the page URL wins and the
@@ -128,12 +134,65 @@ const buildBandcampAnnotation = current => {
     return annotation.replaceAll('[', '&#91;').replaceAll(']', '&#93;');
 };
 
+const getEmbeddedPlayerData = albumId =>
+    new Promise(resolve => {
+        const handleRequestError = () => {
+            LOGGER.error('Could not load Bandcamp embedded player data');
+            resolve(null);
+        };
+
+        GM.xmlHttpRequest({
+            method: 'GET',
+            url: `https://bandcamp.com/EmbeddedPlayer/album=${albumId}`,
+            timeout: 10_000,
+            onload: response => {
+                if (response.status < 200 || response.status >= 300) {
+                    LOGGER.error(`Could not load Bandcamp embedded player (HTTP ${response.status})`);
+                    resolve(null);
+                    return;
+                }
+
+                try {
+                    const playerDocument = new DOMParser().parseFromString(response.responseText, 'text/html');
+                    const serializedPlayerData = playerDocument.querySelector('[data-player-data]')?.getAttribute('data-player-data');
+                    if (!serializedPlayerData) {
+                        LOGGER.error('Could not find Bandcamp embedded player data');
+                        resolve(null);
+                        return;
+                    }
+                    resolve(JSON.parse(serializedPlayerData));
+                } catch (error) {
+                    LOGGER.error('Could not parse Bandcamp embedded player data', error);
+                    resolve(null);
+                }
+            },
+            onerror: handleRequestError,
+            ontimeout: handleRequestError,
+        });
+    });
+
+const populatePreorderTrackDurations = async bandcampAlbumData => {
+    if (bandcampAlbumData.item_type !== 'album' || !bandcampAlbumData.album_is_preorder) return;
+
+    const playerData = await getEmbeddedPlayerData(bandcampAlbumData.id);
+    if (!Array.isArray(playerData?.tracks)) return;
+
+    const playerTracksById = new Map(playerData.tracks.map(track => [track.id, track]));
+    bandcampAlbumData.trackinfo.forEach((track, index) => {
+        const playerTrack = playerTracksById.get(track.track_id) ?? playerData.tracks[index];
+        if (Number.isFinite(playerTrack?.duration) && playerTrack.duration > 0) {
+            track.duration = playerTrack.duration;
+        }
+    });
+};
+
 const BandcampImport = {
     // Analyze Bandcamp data and return a release object
-    retrieveReleaseInfo: function (isPrivateStream) {
+    retrieveReleaseInfo: async function (isPrivateStream) {
         let bandcampAlbumData = unsafeWindow.TralbumData;
         let bandcampEmbedData = unsafeWindow.EmbedData;
         const bandcampMobileData = unsafeWindow.TralbumJSONLD;
+        await populatePreorderTrackDurations(bandcampAlbumData);
         const { url: releaseUrl, alternateUrls } = resolveBandcampReleaseUrl(bandcampAlbumData.url);
 
         const artist = bandcampAlbumData.artist || bandcampMobileData?.byArtist?.name;
@@ -141,7 +200,7 @@ const BandcampImport = {
         let release = {
             discs: [],
             artist_credit: [],
-            barcode: '',
+            barcode: bandcampAlbumData.current.upc ?? '',
             title: '',
             year: 0,
             month: 0,
@@ -333,14 +392,6 @@ const BandcampImport = {
             });
         }
 
-        // UPCs generally apply to physical releases so set the barcode when
-        // digital download is the only available medium
-        let mediums = bandcampAlbumData.packages;
-        let upc = bandcampAlbumData.current.upc;
-        if ((mediums === null || mediums.length === 0) && upc !== null) {
-            release.barcode = upc;
-        }
-
         return release;
     },
 
@@ -413,7 +464,8 @@ const BandcampImport = {
     },
 };
 
-if (window.location.hostname === 'web.archive.org' && !!unsafeWindow.TralbumData) {
+// This must run before Wayback initializes, so TralbumData is not available yet.
+if (window.location.hostname === 'web.archive.org') {
     const targetWindow = typeof unsafeWindow !== 'undefined' ? unsafeWindow : window;
     let _realWombat;
 
@@ -603,7 +655,117 @@ const initDiscoverPage = () => {
     });
 };
 
-function init() {
+/**
+ * Add MusicBrainz recording links to the tracks in a Bandcamp release table.
+ * An unresolved track keeps the compact recording-search link in its own column.
+ */
+const initTrackLinks = mblinks => {
+    MBSearchItStyle();
+    const style = document.createElement('style');
+    style.id = 'bci-recording-link-style';
+    style.textContent = `
+        #track_table td.bci-recording-link-col {
+            width: 16px;
+            padding: 4px 4px 0 0;
+            vertical-align: top;
+            white-space: nowrap;
+        }
+    `;
+    document.head.append(style);
+    const queriedUrls = new Set();
+    const resolvedLinks = new Map();
+    const lookupStates = new Map();
+
+    const renderCellContents = (linkCell, trackUrl, trackTitle) => {
+        const links = resolvedLinks.get(trackUrl);
+        linkCell.replaceChildren();
+        if (links?.length) {
+            links.forEach(link => linkCell.insertAdjacentHTML('beforeend', link));
+        } else {
+            const indicator = MBCreateLookupIndicator('recording', trackTitle);
+            MBSetLookupIndicatorState(indicator, trackUrl ? (lookupStates.get(trackUrl) ?? 'loading') : 'search');
+            linkCell.append(indicator);
+        }
+    };
+
+    const renderTrackLinks = () => {
+        const trackTable = document.querySelector('table#track_table');
+        if (!trackTable) return;
+
+        trackTable.querySelectorAll('[colspan]:not([data-bci-recording-colspan])').forEach(element => {
+            element.setAttribute('data-bci-recording-colspan', '');
+            const colspan = Number.parseInt(element.getAttribute('colspan'), 10);
+            if (Number.isFinite(colspan)) element.setAttribute('colspan', colspan + 1);
+        });
+
+        const urlsData = [];
+        trackTable.querySelectorAll('tr.track_row_view').forEach((row, index) => {
+            if (row.querySelector('.bci-recording-link-col')) return;
+
+            const playCell = row.querySelector('td.play-col');
+            const titleElement = row.querySelector('.track-title');
+            const trackLink = titleElement?.closest('a[href]') ?? row.querySelector('a[href*="/track/"]');
+            const trackNumber = Number.parseInt(row.getAttribute('rel')?.match(/tracknum=(\d+)/)?.[1], 10);
+            const trackData = unsafeWindow.TralbumData.trackinfo[Number.isFinite(trackNumber) ? trackNumber - 1 : index];
+            const trackUrl = normalizeBandcampUrl(trackLink?.getAttribute('href') ?? trackData?.title_link);
+            const trackTitle = titleElement?.textContent.trim() ?? trackData?.title;
+            if (!playCell) return;
+
+            const linkCell = document.createElement('td');
+            linkCell.className = 'bci-recording-link-col';
+            if (trackUrl) linkCell.dataset.bciRecordingUrl = trackUrl;
+            if (trackTitle) renderCellContents(linkCell, trackUrl, trackTitle);
+            playCell.before(linkCell);
+
+            if (!trackUrl || !trackTitle) return;
+            if (queriedUrls.has(trackUrl)) return;
+            queriedUrls.add(trackUrl);
+            lookupStates.set(trackUrl, 'loading');
+            urlsData.push({
+                url: trackUrl,
+                mb_type: 'recording',
+                key: `recording:${trackUrl}`,
+                insert_func: link => {
+                    const links = resolvedLinks.get(trackUrl) ?? [];
+                    const normalizedLink = link.trim();
+                    if (!links.includes(normalizedLink)) links.push(normalizedLink);
+                    resolvedLinks.set(trackUrl, links);
+                    document.querySelectorAll('.bci-recording-link-col').forEach(currentCell => {
+                        if (currentCell.dataset.bciRecordingUrl === trackUrl) {
+                            renderCellContents(currentCell, trackUrl, trackTitle);
+                        }
+                    });
+                },
+                complete_func: result => {
+                    if (resolvedLinks.has(trackUrl)) return;
+                    lookupStates.set(trackUrl, result.status === 'error' ? 'error' : 'search');
+                    document.querySelectorAll('.bci-recording-link-col').forEach(currentCell => {
+                        if (currentCell.dataset.bciRecordingUrl === trackUrl) {
+                            renderCellContents(currentCell, trackUrl, trackTitle);
+                        }
+                    });
+                },
+            });
+        });
+
+        if (urlsData.length > 0) mblinks.searchAndDisplayMbLinks(urlsData);
+    };
+
+    let renderScheduled = false;
+    const scheduleRender = () => {
+        if (renderScheduled) return;
+        renderScheduled = true;
+        requestAnimationFrame(() => {
+            renderScheduled = false;
+            renderTrackLinks();
+        });
+    };
+
+    renderTrackLinks();
+    new MutationObserver(scheduleRender).observe(document.body, { childList: true, subtree: true });
+};
+
+async function init() {
     /* keep the following line as first, it is required to skip
      * pages which aren't actually a bandcamp page, since we support
      * bandcamp pages under third-party domains.
@@ -654,30 +816,89 @@ function init() {
     } else if (hasAlbumData) {
         MBImportStyle();
 
-        let release = BandcampImport.retrieveReleaseInfo(isPrivateStream);
+        let release = await BandcampImport.retrieveReleaseInfo(isPrivateStream);
+
+        const updateImportFormValue = (name, value) => {
+            const form = document.querySelector('#mb_buttons form.musicbrainz_import_add');
+            if (!form) return;
+
+            let input = Array.from(form.elements).find(element => element.name === name);
+            if (!input) {
+                input = document.createElement('input');
+                input.type = 'hidden';
+                input.name = name;
+                form.append(input);
+            }
+            input.value = value;
+        };
+
+        const updateArtistMbid = cacheKey => {
+            if (release.artist_credit.length !== 1) return;
+
+            const mbid = mblinks.resolveMBID(cacheKey);
+            if (!mbid) return;
+            const artistCredit = release.artist_credit[0];
+            artistCredit.mbid = mbid;
+            artistCredit.credited_name = artistCredit.artist_name;
+            updateImportFormValue('artist_credit.names.0.mbid', mbid);
+            updateImportFormValue('artist_credit.names.0.name', artistCredit.credited_name);
+        };
+
+        const updateLabelMbid = (cacheKey, name) => {
+            const mbid = mblinks.resolveMBID(cacheKey);
+            if (!mbid) return;
+            if (release.labels.length === 0) {
+                release.labels.push({
+                    name: '',
+                    mbid: '',
+                    catno: 'none',
+                });
+            }
+            release.labels[0].name = name;
+            release.labels[0].mbid = mbid;
+            updateImportFormValue('labels.0.name', name);
+            updateImportFormValue('labels.0.mbid', mbid);
+        };
 
         // add MB artist link
         let root_url = getBandRootUrl();
         if (!root_url && /^https?:\/\//.test(release.url)) {
             root_url = release.url.match(/^(https?:\/\/[^/]+)/)[1].split('?')[0];
         }
+        const rootResourceUrl = normalizeBandcampRootResource(root_url);
 
         const nameSectionSpans = document.querySelectorAll('div#name-section h3 span');
         const firstNameSectionSpan = nameSectionSpans[0];
         const lastNameSectionSpan = nameSectionSpans[nameSectionSpans.length - 1];
 
         if (release.type == 'track') {
-            mblinks.searchAndDisplayMbLink(root_url, 'artist', function (link) {
-                lastNameSectionSpan?.insertAdjacentHTML('beforebegin', link);
-            });
+            mblinks.searchAndDisplayMbLinks([
+                {
+                    url: rootResourceUrl,
+                    mb_type: 'artist',
+                    key: `artist:${root_url}`,
+                    insert_func: link => {
+                        lastNameSectionSpan?.insertAdjacentHTML('beforebegin', link);
+                    },
+                },
+            ]);
             // add MB links to parent album
             mblinks.searchAndDisplayMbLink(release.parent_album_url, 'release', function (link) {
                 firstNameSectionSpan?.insertAdjacentHTML('beforebegin', link);
             });
         } else {
-            mblinks.searchAndDisplayMbLink(root_url, 'artist', function (link) {
-                firstNameSectionSpan?.insertAdjacentHTML('beforebegin', link);
-            });
+            const artistCacheKey = `artist:${root_url}`;
+            mblinks.searchAndDisplayMbLinks([
+                {
+                    url: rootResourceUrl,
+                    mb_type: 'artist',
+                    key: artistCacheKey,
+                    insert_func: link => {
+                        firstNameSectionSpan?.insertAdjacentHTML('beforebegin', link);
+                    },
+                    complete_func: () => updateArtistMbid(artistCacheKey),
+                },
+            ]);
             // add MB release links to album or single (skip for private streams)
             if (!isPrivateStream) {
                 const releaseLookupUrls = [release.url, ...release.alternateUrls];
@@ -713,28 +934,43 @@ function init() {
 
         let label_url = '';
 
-        mblinks.searchAndDisplayMbLink(
-            root_url,
-            'label',
-            function (link) {
-                document.querySelector('p#band-name-location span.title')?.insertAdjacentHTML('beforeend', link);
+        const rootLabelCacheKey = `label:${root_url}`;
+        mblinks.searchAndDisplayMbLinks([
+            {
+                url: rootResourceUrl,
+                mb_type: 'label',
+                key: rootLabelCacheKey,
+                insert_func: link => {
+                    document.querySelector('p#band-name-location span.title')?.insertAdjacentHTML('beforeend', link);
+                },
+                complete_func: () => {
+                    queueMicrotask(() => {
+                        if (!label_url) {
+                            const labelName = document.querySelector('p#band-name-location span.title')?.textContent.trim() ?? '';
+                            updateLabelMbid(rootLabelCacheKey, labelName);
+                        }
+                    });
+                },
             },
-            `label:${root_url}`,
-        );
+        ]);
         const labelback = document.querySelector('a.back-to-label-link');
         if (labelback) {
             const labelbacklink = labelback.getAttribute('href');
             if (labelbacklink) {
                 let cleanLabelLink = labelbacklink.fix_bandcamp_url();
                 label_url = cleanLabelLink.match(/^(https?:\/\/[^/]+)/)[1].split('?')[0];
-                mblinks.searchAndDisplayMbLink(
-                    label_url,
-                    'label',
-                    function (link) {
-                        document.querySelector('a.back-to-label-link span.back-link-text')?.insertAdjacentHTML('beforeend', link);
+                const labelCacheKey = `label:${label_url}`;
+                mblinks.searchAndDisplayMbLinks([
+                    {
+                        url: normalizeBandcampRootResource(label_url),
+                        mb_type: 'label',
+                        key: labelCacheKey,
+                        insert_func: link => {
+                            document.querySelector('a.back-to-label-link span.back-link-text')?.insertAdjacentHTML('beforeend', link);
+                        },
+                        complete_func: () => updateLabelMbid(labelCacheKey, BandcampImport.getlabelname()),
                     },
-                    `label:${label_url}`,
-                );
+                ]);
             }
         }
 
@@ -742,7 +978,9 @@ function init() {
             // try to get artist's mbid from cache
             let artist_mbid = mblinks.resolveMBID(`artist:${root_url}`);
             if (artist_mbid) {
-                release.artist_credit[0].mbid = artist_mbid;
+                const artistCredit = release.artist_credit[0];
+                artistCredit.mbid = artist_mbid;
+                artistCredit.credited_name = artistCredit.artist_name;
             }
         }
 
@@ -816,82 +1054,86 @@ function init() {
 
     if (hasBandData) {
         const cleanURL = `${unsafeWindow.location.protocol}//${unsafeWindow.location.hostname}`;
-
+        const resourceURL = normalizeBandcampRootResource(cleanURL);
+        const entityName = unsafeWindow.BandData.name;
         let isLinkInserted = false;
         const linkStyle = {
             position: 'absolute',
             marginLeft: '3px',
         };
 
-        const applyLinkStyle = element => {
-            element.querySelectorAll('a').forEach(anchor => {
-                Object.assign(anchor.style, linkStyle);
+        MBSearchItStyle();
+
+        const lookupWrappers = [
+            document.querySelector('div.stub-page-content h1'),
+            document.querySelector('p#band-name-location span.title'),
+        ]
+            .filter(Boolean)
+            .map(target => {
+                const wrapper = document.createElement('span');
+                wrapper.className = 'mb_wrapper';
+                wrapper.dataset.bciBandLookup = '';
+                Object.assign(wrapper.style, linkStyle);
+                const artistIndicator = MBCreateLookupIndicator('artist', entityName);
+                artistIndicator.dataset.bciBandLookupType = 'artist';
+                const labelIndicator = MBCreateLookupIndicator('label', entityName);
+                labelIndicator.dataset.bciBandLookupType = 'label';
+                wrapper.append(artistIndicator, labelIndicator);
+                target.append(wrapper);
+                return { target, wrapper };
+            });
+
+        const insertLinkCb = link => {
+            if (isLinkInserted) return;
+
+            const mbUrl = link.match(/href="([^"]+)"/)?.[1];
+            lookupWrappers.forEach(({ target, wrapper }) => {
+                const existingLink = mbUrl
+                    ? Array.from(target.querySelectorAll('a[href]')).find(anchor => anchor.href === mbUrl)
+                    : undefined;
+                if (existingLink) {
+                    Object.assign(existingLink.style, linkStyle);
+                } else {
+                    wrapper.insertAdjacentHTML('beforebegin', link);
+                    const insertedLink = wrapper.previousElementSibling;
+                    if (insertedLink) Object.assign(insertedLink.style, linkStyle);
+                }
+                wrapper.remove();
+            });
+            isLinkInserted = true;
+        };
+
+        const completeLookup = (mbType, result) => {
+            if (isLinkInserted) return;
+            lookupWrappers.forEach(({ wrapper }) => {
+                const indicator = wrapper.querySelector(`[data-bci-band-lookup-type="${mbType}"]`);
+                if (indicator) MBSetLookupIndicatorState(indicator, result.status === 'error' ? 'error' : 'search');
             });
         };
 
-        const insertLinkCb = function (link) {
-            if (!isLinkInserted) {
-                // Append the artist/label link on Stub discography pages
-                const stubPageHeading = document.querySelector('div.stub-page-content h1');
-                if (stubPageHeading) {
-                    stubPageHeading.insertAdjacentHTML('beforeend', link);
-                    applyLinkStyle(stubPageHeading);
-                }
-
-                // Append the artist/label link on actual discography pages
-                const bandNameTitle = document.querySelector('p#band-name-location span.title');
-                if (bandNameTitle) {
-                    bandNameTitle.insertAdjacentHTML('beforeend', link);
-                    applyLinkStyle(bandNameTitle);
-                }
-                isLinkInserted = true;
-            }
-        };
-
-        const showLookupButtonsIfNoLink = function () {
-            if (!isLinkInserted) {
-                MBSearchItStyle();
-                const entityName = unsafeWindow.BandData.name;
-                const artistSearchUrl = MBImport.searchUrlFor('artist', entityName);
-                const labelSearchUrl = MBImport.searchUrlFor('label', entityName);
-
-                document.querySelector('div.stub-page-content h1')?.insertAdjacentHTML(
-                    'beforeend',
-                    `<span class="mb_wrapper">
-                        <span class="mb_valign mb_searchit">
-                            <a class="mb_search_link"
-                                class="musicbrainz_import"
-                                target="_blank"
-                                title="Search this artist on MusicBrainz (open in a new tab)" 
-                                href="${artistSearchUrl}"
-                            ><small>A</small>?</a>
-                        </span>
-                        <span class="mb_valign mb_searchit">
-                            <a 
-                                class="mb_search_link musicbrainz_import"
-                                target="_blank"
-                                title="Search this label on MusicBrainz (open in a new tab)"
-                                href="${labelSearchUrl}"
-                            ><small>L</small>?</a>
-                        </span>
-                    </span>`,
-                );
-            }
-        };
-
         // The URL could either be a band or a label page, we don't know which, so we search for both.
-        // Show lookup buttons only after both searches have completed and neither found a link.
-        let pendingSearches = 2;
-        const onSearchComplete = function () {
-            pendingSearches -= 1;
-            if (pendingSearches === 0) {
-                showLookupButtonsIfNoLink();
-            }
-        };
-
-        mblinks.searchAndDisplayMbLink(cleanURL, 'artist', insertLinkCb, `artist:${cleanURL}`, onSearchComplete);
-        mblinks.searchAndDisplayMbLink(cleanURL, 'label', insertLinkCb, `label:${cleanURL}`, onSearchComplete);
+        mblinks.searchAndDisplayMbLinks([
+            {
+                url: resourceURL,
+                mb_type: 'artist',
+                key: `artist:${cleanURL}`,
+                insert_func: insertLinkCb,
+                complete_func: result => completeLookup('artist', result),
+            },
+        ]);
+        mblinks.searchAndDisplayMbLinks([
+            {
+                url: resourceURL,
+                mb_type: 'label',
+                key: `label:${cleanURL}`,
+                insert_func: insertLinkCb,
+                complete_func: result => completeLookup('label', result),
+            },
+        ]);
     }
+
+    // Recording relationships are the least important lookups, so queue them last.
+    if (hasAlbumData && !isPrivateStream) initTrackLinks(mblinks);
 }
 
 const run = () => {

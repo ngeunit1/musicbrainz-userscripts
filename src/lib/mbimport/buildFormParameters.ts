@@ -3,7 +3,7 @@ import { appendParameter } from '~/lib/shared/search-params';
 import { hmsToMilliSeconds } from '~/lib/shared/time-functions';
 import type { ArtistCredit, Release } from '~/types/importers';
 
-import { guessReleaseType } from './guessReleaseType';
+import { guessReleaseType, guessSecondaryReleaseTypes } from './guessReleaseType';
 
 function buildArtistCreditsFormParameters(parameters: FormParameter[], paramPrefix: string, artist_credit: ArtistCredit[]): void {
     for (let i = 0; i < artist_credit.length; i++) {
@@ -28,12 +28,13 @@ export function buildFormParameters(release: Release, edit_note?: string): FormP
     // Release Artist credits
     buildArtistCreditsFormParameters(parameters, '', release.artist_credit);
 
-    if (release['secondary_types']) {
-        for (let i = 0; i < release.secondary_types.length; i++) {
-            const secondaryType = release.secondary_types[i];
-            if (secondaryType) {
-                appendParameter(parameters, 'type', secondaryType);
-            }
+    const secondaryTypes = new Set(release.secondary_types?.filter(Boolean));
+    for (const secondaryType of guessSecondaryReleaseTypes(release.title)) {
+        secondaryTypes.add(secondaryType);
+    }
+    for (const secondaryType of secondaryTypes) {
+        if (secondaryType) {
+            appendParameter(parameters, 'type', secondaryType);
         }
     }
     if (release.status) appendParameter(parameters, 'status', release.status);
@@ -94,6 +95,7 @@ export function buildFormParameters(release: Release, edit_note?: string): FormP
     let total_tracks = 0;
     let total_tracks_with_duration = 0;
     let total_duration = 0;
+    const track_titles: string[] = [];
     for (let i = 0; i < release.discs.length; i++) {
         const disc = release.discs[i];
         if (disc) {
@@ -105,6 +107,7 @@ export function buildFormParameters(release: Release, edit_note?: string): FormP
                 const track = disc.tracks[j];
                 if (track) {
                     total_tracks++;
+                    track_titles.push(track.title);
                     if (track.number) appendParameter(parameters, `mediums.${i}.track.${j}.number`, track.number);
                     appendParameter(parameters, `mediums.${i}.track.${j}.name`, track.title);
                     let tracklength = '?:??';
@@ -116,7 +119,7 @@ export function buildFormParameters(release: Release, edit_note?: string): FormP
                     }
                     appendParameter(parameters, `mediums.${i}.track.${j}.length`, tracklength);
                     // @ts-expect-error TODO: recording is not a property of Track and in no importer scripts a recording is found in a track. Once all scripts are migrated, we need to see if we can remove this line entirely.
-                    if (track.recording) appendParameter(parameters, `mediums.${i}.track.${j}.recording`, track.recording); // eslint-disable-line @typescript-eslint/no-unsafe-argument
+                    if (track.recording) appendParameter(parameters, `mediums.${i}.track.${j}.recording`, track.recording); // oxlint-disable-line typescript/no-unsafe-argument
                     buildArtistCreditsFormParameters(parameters, `mediums.${i}.track.${j}.`, track.artist_credit);
                 }
             }
@@ -124,8 +127,10 @@ export function buildFormParameters(release: Release, edit_note?: string): FormP
     }
 
     // Guess release type if not given
-    if (!release.type && release.title && total_tracks == total_tracks_with_duration) {
-        release.type = guessReleaseType(release.title, total_tracks, total_duration);
+    if (!release.type && release.title) {
+        const allTracksHaveDuration = total_tracks === total_tracks_with_duration;
+        const complete_duration = allTracksHaveDuration ? total_duration : Number.NaN;
+        release.type = guessReleaseType(release.title, total_tracks, complete_duration, track_titles);
     }
     if (release.type) appendParameter(parameters, 'type', release.type);
 

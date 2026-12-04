@@ -1,0 +1,13 @@
+{
+    "name": "Import Mirlo releases to MusicBrainz",
+    "description": "One-click importing of releases from mirlo.space into MusicBrainz",
+    "version": "2026.11.30.1",
+    "author": "Raman Sinclair",
+    "namespace": "https://github.com/murdos/musicbrainz-userscripts/",
+    "downloadURL": "https://raw.githubusercontent.com/murdos/musicbrainz-userscripts/dist/mirlo_importer.user.js",
+    "updateURL": "https://raw.githubusercontent.com/murdos/musicbrainz-userscripts/dist/mirlo_importer.user.js",
+    "match": ["https://mirlo.space/*"],
+    "connect": ["musicbrainz.org"],
+    "grant": ["GM.xmlHttpRequest", "GM_xmlhttpRequest"],
+    "icon": "https://metabrainz.org/static/img/projects/musicbrainz.svg"
+}
